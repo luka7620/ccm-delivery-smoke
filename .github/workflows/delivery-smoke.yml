@@ -14,7 +14,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate repository
-        run: |
-          test -f README.md
-          test -s README.md
+      - name: Validate repository and docs
+        run: bash scripts/validate-docs.sh
