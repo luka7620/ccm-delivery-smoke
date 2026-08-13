@@ -87,6 +87,29 @@ async function assertShortMotion(locator, label) {
   }
 }
 
+async function assertAnchorClearsNav(page, linkSelector, targetId, label) {
+  await page.locator(linkSelector).click();
+  let previousTop;
+  let stableSamples = 0;
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline && stableSamples < 2) {
+    const currentTop = await page.locator(`#${targetId}`).evaluate((element) => element.getBoundingClientRect().top);
+    const viewportHeight = page.viewportSize().height;
+    stableSamples = typeof previousTop === 'number' && Math.abs(currentTop - previousTop) < 1 && currentTop < viewportHeight ? stableSamples + 1 : 0;
+    previousTop = currentTop;
+    await page.waitForTimeout(100);
+  }
+  assert.ok(stableSamples >= 2, `${label}滚动后应稳定落在视口内`);
+  const positions = await page.evaluate((id) => {
+    const navBottom = document.querySelector('nav').getBoundingClientRect().bottom;
+    const target = document.getElementById(id);
+    const heading = target.querySelector('h2');
+    return { navBottom, targetTop: target.getBoundingClientRect().top, headingTop: heading?.getBoundingClientRect().top ?? target.getBoundingClientRect().top };
+  }, targetId);
+  assert.ok(positions.targetTop >= positions.navBottom - 1, `${label}目标区域不应被导航栏遮挡；位置：${JSON.stringify(positions)}`);
+  assert.ok(positions.headingTop >= positions.navBottom - 1, `${label}首个标题不应被导航栏遮挡；位置：${JSON.stringify(positions)}`);
+}
+
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
@@ -127,6 +150,7 @@ try {
     const top = document.getElementById('steps')?.getBoundingClientRect().top;
     return typeof top === 'number' && top >= -2 && top <= window.innerHeight;
   }, null, { timeout: 5000 }).catch(() => assert.fail('导航链接应滚动到“使用步骤”区域'));
+  await assertAnchorClearsNav(page, 'nav a[href="#steps"]', 'steps', '桌面“使用步骤”锚点');
 
   const reveals = page.locator('.reveal');
   for (let index = 0; index < await reveals.count(); index += 1) {
@@ -159,6 +183,35 @@ try {
   }
   verifyMainGuards();
   await context.close();
+
+  const mobileContext = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'no-preference' });
+  const mobilePage = await mobileContext.newPage();
+  const verifyMobileGuards = attachGuards(mobilePage, '窄屏页面');
+  await mobilePage.goto(pageUrl, { waitUntil: 'load' });
+  verifyMobileGuards();
+  const mobileNavHeight = await mobilePage.locator('nav').evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(mobileNavHeight > 80, `320px 窄屏导航栏应高于 80px，实际为 ${mobileNavHeight}px`);
+  for (const [id, text] of [['overview', '结构总览'], ['roles', '阶段职责'], ['steps', '使用步骤'], ['results', '结果查看']]) {
+    await assertAnchorClearsNav(mobilePage, `nav a[href="#${id}"]`, id, `窄屏“${text}”锚点`);
+  }
+  verifyMobileGuards();
+  await mobileContext.close();
+
+  const mobileReducedContext = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+  const mobileReducedPage = await mobileReducedContext.newPage();
+  const verifyMobileReducedGuards = attachGuards(mobileReducedPage, '窄屏减少动态效果页面');
+  await mobileReducedPage.goto(pageUrl, { waitUntil: 'load' });
+  await assertAnchorClearsNav(mobileReducedPage, 'nav a[href="#results"]', 'results', '窄屏减少动态效果“结果查看”锚点');
+  verifyMobileReducedGuards();
+  await mobileReducedContext.close();
+
+  const mobileNoJsContext = await browser.newContext({ viewport: { width: 320, height: 640 }, javaScriptEnabled: false });
+  const mobileNoJsPage = await mobileNoJsContext.newPage();
+  const verifyMobileNoJsGuards = attachGuards(mobileNoJsPage, '窄屏禁用 JavaScript 页面');
+  await mobileNoJsPage.goto(pageUrl, { waitUntil: 'load' });
+  await assertAnchorClearsNav(mobileNoJsPage, 'nav a[href="#results"]', 'results', '窄屏无 JavaScript“结果查看”锚点');
+  verifyMobileNoJsGuards();
+  await mobileNoJsContext.close();
 
   const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
   const reducedPage = await reducedContext.newPage();
@@ -208,7 +261,7 @@ try {
   verifyNoJsGuards();
   await noJsContext.close();
 
-  console.log('OK: 动态循环、无 aria-pressed 的动作按钮、无 live region 的自动状态、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过');
+  console.log(`OK: 动态循环、窄屏锚点不被导航栏遮挡（320px 导航高 ${mobileNavHeight}px）、无 aria-pressed 的动作按钮、无 live region 的自动状态、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过`);
 } finally {
   await browser.close();
 }
