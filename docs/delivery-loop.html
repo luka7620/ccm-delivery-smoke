@@ -172,7 +172,7 @@
       document.documentElement.style.setProperty('--nav-offset', (nav.offsetHeight + 12) + 'px');
     }
     syncNavOffset();
-    new ResizeObserver(syncNavOffset).observe(nav);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(syncNavOffset).observe(nav);
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && !reducedMotion) {
       const observer = new IntersectionObserver((entries) => {

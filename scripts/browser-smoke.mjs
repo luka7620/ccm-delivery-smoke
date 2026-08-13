@@ -184,6 +184,52 @@ try {
   verifyMainGuards();
   await context.close();
 
+  const degradedContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
+  const degradedPage = await degradedContext.newPage();
+  await degradedPage.addInitScript(() => { delete window.ResizeObserver; });
+  const verifyDegradedGuards = attachGuards(degradedPage, '无 ResizeObserver 页面');
+  await degradedPage.goto(pageUrl, { waitUntil: 'load' });
+  assert.equal(await degradedPage.evaluate(() => typeof ResizeObserver), 'undefined', '降级测试必须真实移除 ResizeObserver');
+  verifyDegradedGuards();
+  const degradedOffset = await degradedPage.locator('html').evaluate((element) => element.style.getPropertyValue('--nav-offset'));
+  assert.match(degradedOffset, /^\d+(?:\.\d+)?px$/, `缺少 ResizeObserver 时仍应执行一次导航偏移同步，实际为“${degradedOffset}”`);
+
+  const degradedReveals = degradedPage.locator('.reveal');
+  for (let index = 0; index < await degradedReveals.count(); index += 1) {
+    const reveal = degradedReveals.nth(index);
+    await reveal.scrollIntoViewIfNeeded();
+    await reveal.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await degradedPage.waitForFunction(
+      (element) => element.classList.contains('visible') && getComputedStyle(element).opacity === '1',
+      await reveal.elementHandle(),
+      { timeout: 5000 },
+    ).catch(() => assert.fail(`缺少 ResizeObserver 时第 ${index + 1} 个 reveal 元素滚动后应可见`));
+  }
+
+  const degradedDetails = degradedPage.locator('.card details').first();
+  const degradedSummary = degradedDetails.locator('summary');
+  assert.equal(await degradedDetails.evaluate((element) => element.open), false, '缺少 ResizeObserver 时详情初始化仍应将卡片收起');
+  await degradedSummary.click();
+  assert.equal(await degradedDetails.evaluate((element) => element.open), true, '缺少 ResizeObserver 时详情仍应可展开');
+  assert.ok(await degradedDetails.locator('p').isVisible(), '缺少 ResizeObserver 时展开的详情文本应可见');
+  await degradedSummary.click();
+  assert.equal(await degradedDetails.evaluate((element) => element.open), false, '缺少 ResizeObserver 时详情仍应可收起');
+
+  const degradedStatus = degradedPage.locator('#stage-status');
+  const degradedInitialStatus = await degradedStatus.innerText();
+  await waitForStatusChange(degradedPage, degradedInitialStatus, '缺少 ResizeObserver 时阶段循环仍应推进');
+  const degradedControl = degradedPage.locator('#cycle-control');
+  await degradedControl.click();
+  await assertActionButton(degradedControl, '播放循环', '缺少 ResizeObserver 时暂停后的按钮');
+  const degradedPausedStatus = await degradedStatus.innerText();
+  await degradedPage.waitForTimeout(intervalMs * 2 + 250);
+  assert.equal(await degradedStatus.innerText(), degradedPausedStatus, '缺少 ResizeObserver 时暂停应冻结阶段状态');
+  await degradedControl.click();
+  await assertActionButton(degradedControl, '暂停循环', '缺少 ResizeObserver 时恢复播放后的按钮');
+  await waitForStatusChange(degradedPage, degradedPausedStatus, '缺少 ResizeObserver 时阶段循环仍应恢复');
+  verifyDegradedGuards();
+  await degradedContext.close();
+
   const mobileContext = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'no-preference' });
   const mobilePage = await mobileContext.newPage();
   const verifyMobileGuards = attachGuards(mobilePage, '窄屏页面');
@@ -261,7 +307,7 @@ try {
   verifyNoJsGuards();
   await noJsContext.close();
 
-  console.log(`OK: 动态循环、窄屏锚点不被导航栏遮挡（320px 导航高 ${mobileNavHeight}px）、无 aria-pressed 的动作按钮、无 live region 的自动状态、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过`);
+  console.log(`OK: 动态循环、无 ResizeObserver 降级回退、窄屏锚点不被导航栏遮挡（320px 导航高 ${mobileNavHeight}px）、无 aria-pressed 的动作按钮、无 live region 的自动状态、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过`);
 } finally {
   await browser.close();
 }
