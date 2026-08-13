@@ -16,3 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate repository and docs
         run: bash scripts/validate-docs.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node scripts/browser-smoke.mjs

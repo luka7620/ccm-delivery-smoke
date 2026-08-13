@@ -55,8 +55,7 @@
     .card details { margin-top:.7rem; }
     .card summary { color:var(--blue); cursor:pointer; font-weight:750; }
     .card details p { margin:.55rem 0 0; color:var(--muted); font-size:.94rem; }
-    .js .card details p { max-height:9rem; opacity:1; overflow:hidden; transition:max-height .35s ease,opacity .25s ease,margin .35s ease; }
-    .js .card details.collapsed p { max-height:0; margin-top:0; opacity:0; }
+    .js .card details[open] p { animation:detail-open .35s ease; }
     .js .reveal:not(.visible) { opacity:0; transform:translateY(22px); }
     .js .reveal { transition:opacity .6s ease,transform .6s ease; transition-delay:var(--delay,0ms); }
     .steps-section { background:#101d34; color:#eef5ff; }
@@ -77,6 +76,7 @@
     @keyframes pulse { 50% { transform:translateY(-3px); box-shadow:0 7px 25px rgba(79,70,229,.15); } }
     @keyframes orbit { 50% { transform:translate(-18px,-8px) scale(1.03); } }
     @keyframes dash { to { stroke-dashoffset:-16; } }
+    @keyframes detail-open { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
     @media (max-width:900px) { .cards { grid-template-columns:repeat(2,1fr); } .results { grid-template-columns:1fr; } }
     @media (max-width:680px) { .nav-inner { align-items:flex-start; flex-direction:column; } .nav-links { justify-content:flex-start; } .hero { min-height:560px; padding-top:5rem; } .wrap { padding-block:4rem; } .cards { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } .js .reveal:not(.visible) { opacity:1; transform:none; } }
@@ -179,12 +179,7 @@
       reveals.forEach((item) => item.classList.add('visible'));
     }
     document.querySelectorAll('.card details').forEach((detail) => {
-      detail.open = true;
-      detail.classList.add('collapsed');
-      detail.querySelector('summary').addEventListener('click', (event) => {
-        event.preventDefault();
-        detail.classList.toggle('collapsed');
-      });
+      detail.open = false;
     });
     const nodes = Array.from(document.querySelectorAll('.stage-node'));
     const labels = ['Planning（规划）','Coding（编码）','Pre-review（预审）','Publish PR（发布 PR）','PR Monitor（PR 监控）'];
