@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full Delivery Loop Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Delivery pipeline</p>
+    <h1>Full Delivery Loop Demo</h1>
+    <p class="intro">Follow each stage from planning through the final pull request gate.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="stages-heading">
+      <h2 id="stages-heading">Pipeline stages</h2>
+      <ol id="stage-list">
+        <li>Plan</li>
+        <li>Development</li>
+        <li>Code Review</li>
+        <li>Frontend Review</li>
+        <li>PR Gate</li>
+      </ol>
+    </section>
+
+    <section class="verification" aria-labelledby="verification-heading">
+      <div>
+        <h2 id="verification-heading">Verification</h2>
+        <p>Confirm that the full delivery loop is ready.</p>
+      </div>
+      <div class="verification-controls">
+        <button type="button" id="run-verification">Run verification</button>
+        <p class="status">Status: <output id="verification-status" aria-live="polite">Waiting</output></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
