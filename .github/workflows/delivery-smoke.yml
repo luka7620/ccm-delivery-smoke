@@ -14,7 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate repository
+      - name: Validate repository and docs
+        run: bash scripts/validate-docs.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
         run: |
-          test -f README.md
-          test -s README.md
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node scripts/browser-smoke.mjs
