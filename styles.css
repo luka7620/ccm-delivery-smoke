@@ -1,0 +1,170 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+:root {
+  color: #172033;
+  background: #f4f7fb;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body {
+  min-width: 320px;
+  padding: 72px 32px;
+}
+
+header,
+main {
+  width: min(100%, 880px);
+  margin-inline: auto;
+}
+
+header {
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: #3659a8;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.intro {
+  max-width: 620px;
+  margin-top: 16px;
+  color: #536078;
+  font-size: 1.125rem;
+}
+
+main {
+  display: grid;
+  gap: 24px;
+}
+
+section {
+  padding: 28px;
+  border: 1px solid #d9e0ec;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgb(23 32 51 / 8%);
+}
+
+h2 {
+  margin-bottom: 20px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+#stage-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: stages;
+}
+
+#stage-list li {
+  min-width: 0;
+  padding: 16px 12px;
+  border-radius: 10px;
+  background: #eef3fc;
+  font-weight: 650;
+  counter-increment: stages;
+}
+
+#stage-list li::before {
+  display: block;
+  margin-bottom: 8px;
+  color: #3659a8;
+  content: counter(stages, decimal-leading-zero);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.verification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.verification h2 {
+  margin-bottom: 4px;
+}
+
+.verification p {
+  color: #536078;
+}
+
+.verification-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+button {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid #284a98;
+  border-radius: 9px;
+  color: #ffffff;
+  background: #3659a8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #284a98;
+}
+
+button:focus-visible {
+  outline: 3px solid #f0a21a;
+  outline-offset: 4px;
+}
+
+.status {
+  min-width: 122px;
+}
+
+#verification-status {
+  color: #7a4b00;
+  font-weight: 750;
+}
+
+#verification-status.verified {
+  color: #167043;
+}
+
+@media (max-width: 760px) {
+  body {
+    padding: 40px 20px;
+  }
+
+  #stage-list {
+    grid-template-columns: 1fr;
+  }
+
+  .verification,
+  .verification-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
