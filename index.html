@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CCM Delivery Loop 的交互式中文演示与使用指南">
+    <title>CCM Delivery Loop 演示</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header" id="top">
+      <div class="container nav-wrap">
+        <a class="brand" href="#hero" aria-label="CCM Delivery Loop 首页">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>CCM <b>Delivery Loop</b></span>
+        </a>
+        <nav aria-label="主导航">
+          <a href="#usage">使用说明</a>
+          <a href="#preview">操作预览</a>
+          <a href="#features">全部功能</a>
+          <a href="#effects">动态效果</a>
+        </nav>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换深色主题" aria-pressed="false">
+          <span class="theme-sun" aria-hidden="true">☼</span>
+          <span class="theme-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="hero">
+        <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> 从需求到交付，清晰可见</p>
+            <h1>让每一次交付<br><em>有序地发生。</em></h1>
+            <p class="hero-subtitle"><span id="typing" aria-live="polite"></span><span class="typing-caret" aria-hidden="true"></span></p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#usage">开始了解 <span aria-hidden="true">↓</span></a>
+              <button class="button button-ghost hero-demo-trigger" type="button" data-scroll-target="#preview">观看流程</button>
+            </div>
+            <dl class="hero-stats" aria-label="项目特点">
+              <div><dt>0</dt><dd>外部依赖</dd></div>
+              <div><dt>5</dt><dd>交付阶段</dd></div>
+              <div><dt>100%</dt><dd>本地运行</dd></div>
+            </dl>
+          </div>
+
+          <div class="loop-visual" aria-label="Delivery Loop 五阶段概览">
+            <div class="visual-header">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>delivery-loop.yml</span>
+              <span class="live-pill"><i></i> READY</span>
+            </div>
+            <ol class="visual-steps">
+              <li class="active"><span>01</span><div><b>计划</b><small>理解目标，确认边界</small></div><i>✓</i></li>
+              <li><span>02</span><div><b>实现</b><small>依据方案完成变更</small></div><i>→</i></li>
+              <li><span>03</span><div><b>测试</b><small>自动验证关键行为</small></div><i>→</i></li>
+              <li><span>04</span><div><b>审查</b><small>检查质量与改动范围</small></div><i>→</i></li>
+              <li><span>05</span><div><b>交付</b><small>由控制器安全接管</small></div><i>→</i></li>
+            </ol>
+            <div class="visual-footer"><span>Pipeline health</span><b><i></i> 所有系统正常</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section usage" id="usage">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="section-kicker">01 / 使用说明</p>
+            <h2>四步，开始你的交付</h2>
+            <p>无需安装额外依赖。从本地预览到自动测试，每一步都有明确入口。</p>
+          </div>
+          <ol class="instruction-list">
+            <li class="instruction-card reveal">
+              <span class="step-number">01</span><div class="step-copy"><h3>获取项目</h3><p>克隆仓库并进入项目目录。</p></div>
+              <div class="command"><code>git clone &lt;repository-url&gt;</code><button class="copy-button" type="button" data-copy="git clone &lt;repository-url&gt;">复制</button></div>
+            </li>
+            <li class="instruction-card reveal">
+              <span class="step-number">02</span><div class="step-copy"><h3>打开预览</h3><p>启动一个轻量本地服务。</p></div>
+              <div class="command"><code>python3 -m http.server 8000</code><button class="copy-button" type="button" data-copy="python3 -m http.server 8000">复制</button></div>
+            </li>
+            <li class="instruction-card reveal">
+              <span class="step-number">03</span><div class="step-copy"><h3>运行测试</h3><p>使用 Node 内置测试运行器验证页面。</p></div>
+              <div class="command"><code>node --test test/*.test.mjs</code><button class="copy-button" type="button" data-copy="node --test test/*.test.mjs">复制</button></div>
+            </li>
+            <li class="instruction-card reveal">
+              <span class="step-number">04</span><div class="step-copy"><h3>触发交付</h3><p>提交 Pull Request，由 CI 自动检查。</p></div>
+              <div class="command"><code>git push origin feature/demo</code><button class="copy-button" type="button" data-copy="git push origin feature/demo">复制</button></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section preview" id="preview">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="section-kicker">02 / 操作预览</p>
+            <h2>亲手运行一次 Delivery Loop</h2>
+            <p>启动模拟流程，观察五个阶段如何依次推进并留下清晰记录。</p>
+          </div>
+          <div class="demo-shell reveal">
+            <div class="demo-toolbar">
+              <div><span class="status-dot"></span><b>交付控制台</b><small id="demo-status">等待启动</small></div>
+              <div class="demo-actions"><button class="button button-ghost button-small" id="reset-demo" type="button">重置</button><button class="button button-primary button-small" id="run-demo" type="button"><span aria-hidden="true">▶</span> 运行演示</button></div>
+            </div>
+            <div class="pipeline" id="pipeline" aria-label="演示进度">
+              <div class="progress-track"><span id="demo-progress"></span></div>
+              <div class="pipeline-stages">
+                <div data-stage="0"><span>01</span><b>计划</b></div><div data-stage="1"><span>02</span><b>实现</b></div><div data-stage="2"><span>03</span><b>测试</b></div><div data-stage="3"><span>04</span><b>审查</b></div><div data-stage="4"><span>05</span><b>交付</b></div>
+              </div>
+            </div>
+            <div class="console">
+              <div class="console-title"><span><i></i><i></i><i></i></span><b>OUTPUT</b><small>delivery-loop</small></div>
+              <div class="console-body" id="demo-log" role="log" aria-live="polite"><p class="console-placeholder">$ 点击“运行演示”，查看完整交付过程<span class="terminal-caret"></span></p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section features" id="features">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="section-kicker">03 / 全部功能</p>
+            <h2>一个页面，完整体验</h2>
+            <p>轻量的静态实现，依然照顾到效率、反馈、可访问性与不同设备。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card reveal"><span class="feature-icon">⌘</span><p>01</p><h3>命令一键复制</h3><p>常用命令近在手边，操作成功后即时反馈。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">▶</span><p>02</p><h3>交互式操作预览</h3><p>动态模拟五阶段流程，状态与日志同步呈现。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">◐</span><p>03</p><h3>明暗主题切换</h3><p>自动识别系统偏好，并记住你的主题选择。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">↳</span><p>04</p><h3>平滑滚动导航</h3><p>快速抵达目标内容，也能随时回到页面顶部。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">✦</span><p>05</p><h3>滚动渐入动画</h3><p>内容进入视口时自然浮现，建立阅读节奏。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">T_</span><p>06</p><h3>打字机效果</h3><p>逐字呈现核心理念，减少动态时也可立即显示。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">↗</span><p>07</p><h3>进度与数字动画</h3><p>清晰展示流程推进，让阶段变化一眼可见。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">▦</span><p>08</p><h3>全尺寸响应布局</h3><p>从手机到宽屏桌面，信息始终清晰易用。</p></article>
+            <article class="feature-card reveal"><span class="feature-icon">◎</span><p>09</p><h3>无障碍体验</h3><p>语义结构、键盘焦点与减少动态偏好全面兼顾。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section effects" id="effects">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="section-kicker">04 / 动态效果</p>
+            <h2>动态不是装饰，是反馈</h2>
+            <p>每一个过渡都服务于理解：告诉你内容出现、操作完成或状态改变。</p>
+          </div>
+          <div class="effect-showcase">
+            <div class="counter-panel reveal">
+              <div><strong data-counter="5">0</strong><span>交付阶段</span></div>
+              <div><strong data-counter="9">0</strong><span>实用功能</span></div>
+              <div><strong data-counter="100" data-suffix="%">0%</strong><span>原生实现</span></div>
+            </div>
+            <div class="effect-grid">
+              <article class="effect-card reveal"><div class="mini-reveal"><i></i><i></i><i></i></div><span>SCROLL REVEAL</span><h3>滚动渐入</h3><p>向下探索，内容依次进入视野。</p></article>
+              <article class="effect-card reveal"><div class="mini-typing">Delivery<span></span></div><span>TYPE EFFECT</span><h3>打字反馈</h3><p>文字与光标共同营造轻快节奏。</p></article>
+              <article class="effect-card reveal"><div class="mini-hover"><span>悬停试试</span><i>↗</i></div><span>HOVER TRANSITION</span><h3>悬停过渡</h3><p>指针经过时，卡片给出明确回应。</p></article>
+              <article class="effect-card reveal"><button class="mini-theme" type="button" data-theme-demo aria-label="演示主题切换"><span>LIGHT</span><i></i><span>DARK</span></button><span>THEME TRANSITION</span><h3>主题切换</h3><p>颜色自然过渡，选择自动保存。</p></article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-wrap"><div><span class="brand-mark" aria-hidden="true">C</span><p><b>CCM Delivery Loop 演示</b><br><small>为可验证、可重复的交付流程而生。</small></p></div><p>本页面用于 CCM Delivery Loop 验证 · 无外部依赖</p></div>
+    </footer>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+  </body>
+</html>
