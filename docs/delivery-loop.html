@@ -117,7 +117,7 @@
           <path class="connector retry" marker-end="url(#arrow-purple)" d="M915 155 V255 H115 V165"/><text class="flow-label" x="430" y="282">未通过 → 进入下一轮修复</text>
           <path class="connector success" marker-end="url(#arrow-green)" d="M990 115 H1025 V215 H915 V180"/><text class="flow-label" x="852" y="238">通过 → 交付完成</text>
         </svg>
-        <div class="flow-controls"><span id="stage-status" aria-live="polite">当前阶段：Planning（规划）</span><button class="cycle-control" id="cycle-control" type="button" aria-pressed="false">暂停循环</button></div>
+        <div class="flow-controls"><span id="stage-status">当前阶段：Planning（规划）</span><button class="cycle-control" id="cycle-control" type="button">暂停循环</button></div>
       </div>
     </section>
 
@@ -199,7 +199,6 @@
     }
     function syncControl() {
       control.textContent = paused ? '播放循环' : '暂停循环';
-      control.setAttribute('aria-pressed', String(paused));
     }
     control.addEventListener('click', () => { paused = !paused; syncControl(); startCycle(); });
     syncControl();

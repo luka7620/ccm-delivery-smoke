@@ -35,6 +35,14 @@ async function assertOneActiveStage(page, message) {
   assert.equal(await page.locator('.stage-node.active').count(), 1, message);
 }
 
+async function assertActionButton(control, expectedName, label) {
+  assert.equal(await control.getAttribute('aria-pressed'), null, `${label}不应设置 aria-pressed`);
+  assert.equal(await control.innerText(), expectedName, `${label}应显示“${expectedName}”`);
+  const snapshot = await control.ariaSnapshot();
+  assert.match(snapshot, new RegExp(`button "${expectedName}"`), `${label}的无障碍名称应为“${expectedName}”；快照：${snapshot}`);
+  assert.ok(!snapshot.includes('[pressed'), `${label}的无障碍快照不应暴露 pressed 状态；快照：${snapshot}`);
+}
+
 async function accessibilityExpanded(page, cardIndex) {
   const session = await page.context().newCDPSession(page);
   try {
@@ -96,16 +104,22 @@ try {
   const initialStatus = await page.locator('#stage-status').innerText();
   await waitForStatusChange(page, initialStatus, '阶段循环应在 5 秒内推进');
   await assertOneActiveStage(page, '阶段循环推进时必须恰有一个活跃节点');
+  const stageStatus = page.locator('#stage-status');
+  assert.equal(await stageStatus.getAttribute('aria-live'), null, '自动阶段状态不应设置 aria-live');
+  assert.equal(await stageStatus.getAttribute('role'), null, '自动阶段状态不应设置 live-region 角色');
+  assert.equal(await stageStatus.evaluate((element) => element.tagName), 'SPAN', '自动阶段状态不应使用 output 元素');
+  const flowControlsSnapshot = await page.locator('.flow-controls').ariaSnapshot();
+  assert.ok(!/\b(status|log|alert)\b|live\s*:/i.test(flowControlsSnapshot), `自动阶段状态的无障碍快照不应包含 live-region 线索；快照：${flowControlsSnapshot}`);
 
-  await page.locator('#cycle-control').click();
-  assert.equal(await page.locator('#cycle-control').getAttribute('aria-pressed'), 'true', '暂停后 aria-pressed 应为 true');
-  assert.equal(await page.locator('#cycle-control').innerText(), '播放循环', '暂停后按钮应显示“播放循环”');
+  const cycleControl = page.locator('#cycle-control');
+  await cycleControl.click();
+  await assertActionButton(cycleControl, '播放循环', '暂停后的按钮');
   const pausedStatus = await page.locator('#stage-status').innerText();
   await page.waitForTimeout(intervalMs * 2 + 250);
   assert.equal(await page.locator('#stage-status').innerText(), pausedStatus, '暂停后阶段状态必须保持不变');
   await assertOneActiveStage(page, '暂停时必须恰有一个活跃节点');
-  await page.locator('#cycle-control').click();
-  assert.equal(await page.locator('#cycle-control').getAttribute('aria-pressed'), 'false', '播放后 aria-pressed 应为 false');
+  await cycleControl.click();
+  await assertActionButton(cycleControl, '暂停循环', '恢复播放后的按钮');
   await waitForStatusChange(page, pausedStatus, '恢复播放后阶段循环应在 5 秒内继续');
 
   await page.locator('nav a[href="#steps"]').click();
@@ -152,8 +166,7 @@ try {
   await reducedPage.goto(pageUrl, { waitUntil: 'load' });
   verifyReducedGuards();
   const reducedControl = reducedPage.locator('#cycle-control');
-  assert.equal(await reducedControl.getAttribute('aria-pressed'), 'true', '减少动态效果时循环应默认暂停');
-  assert.equal(await reducedControl.innerText(), '播放循环', '减少动态效果时按钮应显示“播放循环”');
+  await assertActionButton(reducedControl, '播放循环', '减少动态效果下默认暂停的按钮');
   const reducedStatus = await reducedPage.locator('#stage-status').innerText();
   await reducedPage.waitForTimeout(intervalMs * 2 + 250);
   assert.equal(await reducedPage.locator('#stage-status').innerText(), reducedStatus, '减少动态效果时阶段状态必须保持不变');
@@ -195,7 +208,7 @@ try {
   verifyNoJsGuards();
   await noJsContext.close();
 
-  console.log('OK: 动态循环、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过');
+  console.log('OK: 动态循环、无 aria-pressed 的动作按钮、无 live region 的自动状态、暂停恢复、导航、逐元素显现、原生 disclosure 无障碍状态、减少动态效果、无 JS 与零外部请求全部通过');
 } finally {
   await browser.close();
 }
