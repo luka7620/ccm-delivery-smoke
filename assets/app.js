@@ -15,7 +15,24 @@
     return Math.round(eased * target);
   }
 
-  root.CCMDemo = Object.freeze({ stages, typingText, progressForStage, counterValue });
+  function safeThemeRead(getStorage) {
+    try {
+      return getStorage().getItem('ccm-theme');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeThemeWrite(getStorage, theme) {
+    try {
+      getStorage().setItem('ccm-theme', theme);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  root.CCMDemo = Object.freeze({ stages, typingText, progressForStage, counterValue, safeThemeRead, safeThemeWrite });
 
   if (typeof document === 'undefined') return;
 
@@ -23,7 +40,7 @@
   const html = doc.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const themeToggle = doc.getElementById('theme-toggle');
-  const savedTheme = localStorage.getItem('ccm-theme');
+  const savedTheme = safeThemeRead(() => window.localStorage);
   const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
   function setTheme(theme) {
@@ -37,7 +54,7 @@
   themeToggle.addEventListener('click', () => {
     const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    localStorage.setItem('ccm-theme', next);
+    safeThemeWrite(() => window.localStorage, next);
   });
   doc.querySelector('[data-theme-demo]').addEventListener('click', () => themeToggle.click());
 
@@ -60,6 +77,7 @@
       if (!target) return;
       event.preventDefault();
       target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true });
     });
   });
 

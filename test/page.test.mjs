@@ -58,3 +58,8 @@ test('JavaScript 导出可独立测试的 Delivery Loop 逻辑', async () => {
   assert.equal(demo.counterValue(1, 100), 100);
   assert.match(js, /typeof document === ['"]undefined['"]/);
 });
+
+test('主题存储只能通过安全助手访问，主内容可接收跳转焦点', () => {
+  assert.doesNotMatch(js, /localStorage\s*\.\s*(getItem|setItem)/);
+  assert.match(html, /<main(?=[^>]*\bid="main")(?=[^>]*\btabindex="-1")[^>]*>/);
+});

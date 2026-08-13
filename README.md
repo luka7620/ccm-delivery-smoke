@@ -10,6 +10,8 @@ Disposable repository for real Claude Code Manager Delivery Loop validation.
 
 直接在浏览器中打开 `index.html`，或在项目根目录启动本地服务器：
 
+页面也能在浏览器存储被禁用或通过 `file:` 地址直接打开时正常运行；此时主题选择仅在当前页面有效，刷新后不会保留。
+
 ```sh
 python3 -m http.server 8000
 ```
