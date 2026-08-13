@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCM Delivery Loop｜动态介绍</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(17, 34, 56, 0.78);
+      --line: rgba(145, 180, 210, 0.24);
+      --text: #eaf4ff;
+      --muted: #a9bed2;
+      --cyan: #56d7e5;
+      --violet: #a78bfa;
+      --green: #7ee2b8;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(86, 215, 229, 0.14), transparent 34rem),
+        radial-gradient(circle at 90% 28%, rgba(167, 139, 250, 0.13), transparent 30rem),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.78);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar .shell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 24px;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    nav { display: flex; gap: 20px; }
+
+    nav a {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+
+    nav a:hover { color: var(--cyan); }
+
+    section { padding: 96px 0; }
+
+    #hero {
+      display: grid;
+      min-height: calc(100vh - 64px);
+      align-items: center;
+      padding-block: 80px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--cyan);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(3.1rem, 9vw, 7.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+      background: linear-gradient(120deg, #fff 15%, var(--cyan) 54%, var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: hero-in 760ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .tagline {
+      max-width: 680px;
+      margin: 30px 0 0;
+      color: var(--muted);
+      font-size: clamp(1.15rem, 3vw, 1.55rem);
+      animation: hero-in 760ms 140ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 40px;
+      padding: 12px 18px;
+      border: 1px solid rgba(86, 215, 229, 0.4);
+      border-radius: 999px;
+      color: var(--cyan);
+      text-decoration: none;
+      animation: hero-in 760ms 260ms cubic-bezier(.22, 1, .36, 1) both;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .hero-link:hover {
+      transform: translateY(-3px);
+      background: rgba(86, 215, 229, 0.1);
+    }
+
+    @keyframes hero-in {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading {
+      display: grid;
+      grid-template-columns: 0.35fr 1fr;
+      gap: 32px;
+      align-items: start;
+      margin-bottom: 38px;
+    }
+
+    .section-number { color: var(--cyan); font-weight: 750; }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+    }
+
+    .lead { margin: 0; color: var(--muted); font-size: 1.08rem; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-panel {
+      padding: clamp(24px, 5vw, 48px);
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+    }
+
+    .intro-panel p { margin: 0; }
+    .intro-panel p + p { margin-top: 18px; color: var(--muted); }
+    .intro-panel strong { color: var(--green); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 44px 24px;
+      padding: clamp(22px, 4vw, 40px);
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 176px;
+      padding: 24px 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(8, 20, 35, 0.82);
+      animation: stage-cycle 7s infinite;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .stage:nth-child(2) { animation-delay: 1s; }
+    .stage:nth-child(3) { animation-delay: 2s; }
+    .stage:nth-child(4) { animation-delay: 3s; }
+    .stage:nth-child(5) { animation-delay: 4s; }
+    .stage:nth-child(6) { animation-delay: 5s; }
+    .stage:nth-child(7) { animation-delay: 6s; }
+
+    .stage:hover {
+      z-index: 2;
+      transform: translateY(-7px);
+      border-color: rgba(86, 215, 229, 0.75);
+      box-shadow: 0 16px 38px rgba(20, 178, 194, 0.18);
+    }
+
+    @keyframes stage-cycle {
+      0%, 12% {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 1px rgba(86, 215, 229, 0.22), 0 0 32px rgba(86, 215, 229, 0.2);
+        background: rgba(22, 67, 81, 0.72);
+      }
+      18%, 100% {
+        border-color: var(--line);
+        box-shadow: none;
+        background: rgba(8, 20, 35, 0.82);
+      }
+    }
+
+    .stage::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -25px;
+      width: 25px;
+      color: var(--cyan);
+      text-align: center;
+      transform: translateY(-50%);
+    }
+
+    .stage:nth-child(4)::after { content: "↙"; top: auto; right: 50%; bottom: -40px; }
+    .stage:last-child::after { content: "↻"; font-size: 1.4rem; }
+
+    .stage-index {
+      display: block;
+      margin-bottom: 20px;
+      color: var(--cyan);
+      font: 700 0.76rem ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.1em;
+    }
+
+    .stage h3 { margin: 0 0 8px; font-size: 1.18rem; }
+    .stage h3 span { color: var(--muted); font-size: 0.75em; font-weight: 500; }
+    .stage p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    .loop-caption {
+      grid-column: 1 / -1;
+      margin: -8px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: usage-step;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+      counter-increment: usage-step;
+    }
+
+    .steps li::before {
+      content: "0" counter(usage-step);
+      color: var(--cyan);
+      font: 750 0.9rem ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .steps strong { display: block; margin-bottom: 3px; font-size: 1.08rem; }
+    .steps span { color: var(--muted); }
+
+    .audit-note {
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-left: 3px solid var(--violet);
+      border-radius: 0 14px 14px 0;
+      background: rgba(167, 139, 250, 0.08);
+      color: var(--muted);
+    }
+
+    .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .note-card {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .note-card:hover { transform: translateY(-5px); border-color: rgba(167, 139, 250, 0.65); }
+    .note-card h3 { margin: 0 0 8px; }
+    .note-card p { margin: 0; color: var(--muted); }
+
+    footer { padding: 36px 0 56px; color: var(--muted); font-size: 0.86rem; }
+
+    /* 此类仅由脚本在确认 IntersectionObserver 可用后添加。 */
+    .reveal { opacity: 0; transform: translateY(28px); }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 620ms ease, transform 620ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @media (max-width: 860px) {
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage:nth-child(4)::after { content: "→"; top: 50%; right: -25px; bottom: auto; }
+      .stage:nth-child(even)::after { content: "↙"; top: auto; right: 50%; bottom: -40px; }
+      .stage:last-child::after { content: "↻"; top: 50%; right: -25px; bottom: auto; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      .topbar .shell { min-height: 56px; }
+      nav { gap: 12px; }
+      nav a:first-child { display: none; }
+      section { padding: 70px 0; }
+      #hero { min-height: calc(92vh - 56px); }
+      .section-heading { grid-template-columns: 1fr; gap: 8px; }
+      .flow, .notes-grid { grid-template-columns: 1fr; }
+      .stage { min-height: 0; }
+      .stage::after,
+      .stage:nth-child(4)::after,
+      .stage:nth-child(even)::after,
+      .stage:last-child::after {
+        content: "↓";
+        top: auto;
+        right: 50%;
+        bottom: -37px;
+        transform: translateX(50%);
+      }
+      .stage:last-child::after { content: "↻"; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal, .reveal.visible { opacity: 1; transform: none; }
+      .stage:hover, .note-card:hover, .hero-link:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <span class="brand">CCM / LOOP</span>
+      <nav aria-label="页面导航">
+        <a href="#intro">介绍</a>
+        <a href="#structure">结构</a>
+        <a href="#usage">使用说明</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="hero" class="shell">
+      <div>
+        <p class="eyebrow">Claude Code Manager</p>
+        <h1>CCM Delivery Loop</h1>
+        <p class="tagline">从任务触发到 Pull Request 交付，把规划、实施与验证连成可审计的自动化闭环。</p>
+        <a class="hero-link" href="#intro">进入闭环 <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="intro">
+      <div class="shell">
+        <div class="section-heading">
+          <span class="section-number">01 / 介绍</span>
+          <div>
+            <h2>让一次交付有迹可循</h2>
+            <p class="lead">Delivery Loop 是 Claude Code Manager 将任务请求持续推进为可验证变更的自动化周期。</p>
+          </div>
+        </div>
+        <div class="panel intro-panel">
+          <p>系统接收任务后生成计划、收集必要的用户决策，在计划评审通过后，于隔离的 git worktree 中实施变更，再通过 CI 验证，最终以 <strong>Pull Request</strong> 交付结果。</p>
+          <p>本仓库 <code>ccm-delivery-smoke</code> 是用于端到端验证这一闭环的一次性冒烟测试仓库。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <div class="shell">
+        <div class="section-heading">
+          <span class="section-number">02 / 结构</span>
+          <div>
+            <h2>七个阶段，一个闭环</h2>
+            <p class="lead">每个节点承担明确职责；高亮会按顺序流转，展示一次 Run 的推进路径。</p>
+          </div>
+        </div>
+        <div class="panel flow" aria-label="Delivery Loop 七阶段流程图">
+          <article class="stage">
+            <span class="stage-index">STAGE 01</span>
+            <h3>触发 <span>Trigger</span></h3>
+            <p>任务请求与策略、需求哈希固化，形成本次 Run 的输入。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 02</span>
+            <h3>规划 <span>Planner</span></h3>
+            <p>只读检查仓库状态，输出实施计划，或提出必要决策问题。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 03</span>
+            <h3>用户决策 <span>User Input</span></h3>
+            <p>收集计划所必需的用户回答，并将结论纳入计划。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 04</span>
+            <h3>评审 <span>Review</span></h3>
+            <p>对计划版本给出反馈，让计划持续迭代直至通过。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 05</span>
+            <h3>实施 <span>Implement</span></h3>
+            <p>在独立 git worktree 分支（如 <code>ccm/delivery/…</code>）中执行计划。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 06</span>
+            <h3>验证 <span>Verify</span></h3>
+            <p>CI（如本仓库的 <code>delivery-smoke</code> workflow）在 PR 上运行检查。</p>
+          </article>
+          <article class="stage">
+            <span class="stage-index">STAGE 07</span>
+            <h3>交付 <span>Deliver</span></h3>
+            <p>以 Pull Request 形式合入 <code>main</code>，完成闭环并回到下一次触发。</p>
+          </article>
+          <p class="loop-caption">交付 ↻ 新任务触发：结果沉淀为下一轮可追踪的起点</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="usage">
+      <div class="shell">
+        <div class="section-heading">
+          <span class="section-number">03 / 使用说明</span>
+          <div>
+            <h2>你如何参与一次交付</h2>
+            <p class="lead">用户负责表达目标与作出关键判断，系统负责把决策安全地落到代码和验证结果中。</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><div><strong>提交任务描述</strong><span>说明目标、边界、验收标准与已知约束。</span></div></li>
+          <li><div><strong>回答规划问题</strong><span>补充会实质影响方案的产品或技术决策。</span></div></li>
+          <li><div><strong>等待计划评审通过</strong><span>系统根据反馈迭代计划，直到具备实施条件。</span></div></li>
+          <li><div><strong>系统实施并推送分支</strong><span>变更在隔离 worktree 中完成，并推送对应交付分支。</span></div></li>
+          <li><div><strong>审阅 PR 与 CI 结果</strong><span>检查变更内容、自动验证状态和交付说明。</span></div></li>
+          <li><div><strong>合并完成交付</strong><span>确认结果后合入 main，本轮闭环完成。</span></div></li>
+        </ol>
+        <aside class="audit-note"><strong>全程可审计：</strong>仓库状态审计、计划版本与问答记录共同保留了每次决策和变更的上下文。</aside>
+      </div>
+    </section>
+
+    <section id="notes">
+      <div class="shell">
+        <div class="section-heading">
+          <span class="section-number">04 / 补充说明</span>
+          <div><h2>轻量、独立、可验证</h2></div>
+        </div>
+        <div class="notes-grid">
+          <article class="note-card">
+            <h3>纯静态单文件</h3>
+            <p>页面不依赖外部资源、框架或构建步骤，直接用现代浏览器打开即可。</p>
+          </article>
+          <article class="note-card">
+            <h3>一次性验证仓库</h3>
+            <p>本仓库专门服务于 Delivery Loop 的端到端冒烟验证。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell">CCM Delivery Loop · Trigger → Plan → Review → Implement → Verify → Deliver</div></footer>
+
+  <script>
+    (() => {
+      // 渐进增强：只有浏览器具备观察能力时，才给默认可见的内容添加隐藏状态。
+      if ('IntersectionObserver' in window) {
+        const sections = document.querySelectorAll('main section:not(#hero)');
+        sections.forEach((section) => section.classList.add('reveal'));
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        sections.forEach((section) => observer.observe(section));
+      }
+    })();
+  </script>
+</body>
+</html>
